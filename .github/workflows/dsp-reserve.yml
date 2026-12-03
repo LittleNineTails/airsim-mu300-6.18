@@ -1,0 +1,44 @@
+name: Build DSP early-reservation overlay
+on:
+  push:
+    paths:
+      - boot/dsp-reserve.dts
+      - .github/workflows/dsp-reserve.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  overlay:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y device-tree-compiler
+          mkdir -p dist
+          dtc -@ -I dts -O dtb -o dist/airsim-dsp-reserve.dtbo boot/dsp-reserve.dts
+          cat > /tmp/base.dts <<'EOF'
+          /dts-v1/;
+          / {
+            #address-cells = <2>;
+            #size-cells = <2>;
+            reserved-memory {
+              #address-cells = <2>;
+              #size-cells = <2>;
+              ranges;
+            };
+          };
+          EOF
+          dtc -I dts -O dtb -o /tmp/base.dtb /tmp/base.dts
+          fdtoverlay -i /tmp/base.dtb -o /tmp/merged.dtb dist/airsim-dsp-reserve.dtbo
+          test "$(fdtget -tx /tmp/merged.dtb /reserved-memory/airsim-audio-shared@af700000 reg)" = "0 af700000 0 300000"
+          test "$(fdtget -tx /tmp/merged.dtb /reserved-memory/airsim-audio-firmware@afa00000 reg)" = "0 afa00000 0 600000"
+          cd dist
+          sha256sum airsim-dsp-reserve.dtbo > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: u30air-dsp-reserve-overlay-candidate
+          path: dist/
+          if-no-files-found: error
