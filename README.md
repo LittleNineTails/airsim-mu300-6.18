@@ -1,4 +1,4 @@
-# AirSIM R28 · U30 Air · Linux 6.18 LTS
+# AirSIM R28/R29 · U30 Air · Linux 6.18 LTS
 
 这份适配把 Unisoc 基带通话音频接入 MU-300 的 OpenWrt LuCI。已在一台中兴 U30 Air 上完成用户实测，双向通话正常。
 
@@ -21,3 +21,15 @@
 ## 6.18.60 启动修复
 
 [v0.1.1-6.18.60](https://github.com/LittleNineTails/airsim-mu300-6.18/releases/tag/v0.1.1-6.18.60)：已通过三次启动和双向通话验证。详见 [实机验证与部署限制](docs/dsp-kernel-verified.md)。
+
+## AirSIM R29 适配
+
+R29 新增的完整安装保护脚本会硬性要求 5.4.254 内核，直接装到 6.18.60 上会导致 AirSIM 服务起不来（`active with no instances`），音频链路本身并没有变化。
+
+适配只替换 R29 的守护脚本、补回扩展目录并重新启用服务，**不改音频模块、内核和 `prepare.local`**：
+
+```sh
+sh scripts/apply-r29-6.18.sh
+```
+
+原理、四处 R29 变化、验收与回退见 [docs/r29-adaptation.md](docs/r29-adaptation.md)，补丁文件为 [patches/audio-preflight.r29-6.18](patches/audio-preflight.r29-6.18)。
