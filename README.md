@@ -33,3 +33,7 @@ sh scripts/apply-r29-6.18.sh
 ```
 
 原理、四处 R29 变化、验收与回退见 [docs/r29-adaptation.md](docs/r29-adaptation.md)，补丁文件为 [patches/audio-preflight.r29-6.18](patches/audio-preflight.r29-6.18)。
+
+### AirSIM R30
+
+U30 Air 的 6.18.60 环境已通过 R29 到 R30 的升级与启动检查。详见 [R30 升级与实机验证](docs/airsim-r30-upgrade.md)。
