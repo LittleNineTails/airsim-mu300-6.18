@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-release=v2026.11.02.1
-kernel=6.18.60
+release=v2026.12.08.1
+kernel=6.18.67
 series=6.18
-kernel_commit=041819a4c75e9244fa42e1e405212f8d61e5fed5
+kernel_commit=e1e2b7f55edd546b692add0ac88a5f95ee050e0c
 audio_commit=f90c9767b2c6a565a54cff48a34e3267e1e091d9
-bundle_hash=64893b185c5717b3c40699ab4863fb1f291a0e03eb869d50fdcf05a78014e130
-config_hash=233c7a622e7e198bf968c610df69a35ac3da7edd908318f958ac2f341791d4b5
-sipc_hash=4971e1b48f4190205829cea6827f50567d2b339b977bcb755a2d52575b669a04
+bundle_hash=5bb2724a1a872740eefb451000d2989cc53dee8f4633771066a98b99a5f0aeeb
+config_hash=10d31850767b06e6fb7d5f115ad780efecfe7ef45eeebceff750d383e4a6a906
+sipc_hash=0d1f4d4b5662de62b599821dfeabcb294efdbbe240dd710751f22aa5bbaecc93
 
 root=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d)
@@ -62,9 +62,9 @@ printf '%s %s %s %s %s\n' "$series" "$kernel" "$config_hash" "$kit_hash" "$relea
 mkdir -p "$root/dist"
 KIT_DIR="$work/kit" bash "$work/audio/kernel/build.sh" "$series" "$work/modules"
 grep -Fx "CONFIG=$config_hash" "$work/modules/KERNEL"
-tar -czf "$root/dist/6.18.60-audio-modules.tar.gz" -C "$work" modules
+tar -czf "$root/dist/${kernel}-audio-modules.tar.gz" -C "$work" modules
 cp "$work/KIT" "$root/dist/KIT"
 (
     cd "$root/dist"
-    sha256sum 6.18.60-audio-modules.tar.gz KIT > SHA256SUMS
+    sha256sum "${kernel}-audio-modules.tar.gz" KIT > SHA256SUMS
 )

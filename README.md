@@ -34,6 +34,12 @@ sh scripts/apply-r29-6.18.sh
 
 原理、四处 R29 变化、验收与回退见 [docs/r29-adaptation.md](docs/r29-adaptation.md)，补丁文件为 [patches/audio-preflight.r29-6.18](patches/audio-preflight.r29-6.18)。
 
-### AirSIM R30
+## 6.18.67 / v2026.12.08.1 适配
 
-U30 Air 的 6.18.60 环境已通过 R29 到 R30 的升级与启动检查。详见 [R30 升级与实机验证](docs/airsim-r30-upgrade.md)。
+系统升级到 `v2026.12.08.1` 后内核变为 `6.18.67`，原有音频模块与 DSP 预留失效。构建配方已按新内核更新（内核 commit、bundle / config / sipc 哈希），补丁改为 6.18 系列，同时支持 R29 与 R30：
+
+```sh
+sh scripts/apply-r29-6.18.sh
+```
+
+构建产物为 `u30air-6.18.67-audio-candidate` 与 `u30air-6.18.67-early-dsp-kernel-candidate`。详见 [docs/release-v0.1.3-6.18.67.md](docs/release-v0.1.3-6.18.67.md)。

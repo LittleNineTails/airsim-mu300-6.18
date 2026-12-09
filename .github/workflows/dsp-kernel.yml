@@ -15,7 +15,7 @@ jobs:
         run: |
           set -euo pipefail
           git init upstream-src
-          git -C upstream-src fetch --depth=1 https://github.com/dikeckaan/mu300-linux.git 041819a4c75e9244fa42e1e405212f8d61e5fed5
+          git -C upstream-src fetch --depth=1 https://github.com/dikeckaan/mu300-linux.git e1e2b7f55edd546b692add0ac88a5f95ee050e0c
           git -C upstream-src checkout --detach FETCH_HEAD
           docker build -t mu300-dsp-build upstream-src/upstream
           python3 - <<'PY'
@@ -47,7 +47,7 @@ jobs:
           '''
           p.write_text(s.replace(anchor, anchor + '\n' + block))
           PY
-          docker run --rm -e KV=6.18.60 -v "$PWD/upstream-src/upstream:/work" mu300-dsp-build bash /work/build.sh
+          docker run --rm -e KV=6.18.67 -v "$PWD/upstream-src/upstream:/work" mu300-dsp-build bash /work/build.sh
           mkdir -p candidate
           cp upstream-src/upstream/out/Image candidate/
           strings candidate/Image | grep 'AirSIM DSP:' > candidate/reservation-markers.txt
@@ -55,6 +55,6 @@ jobs:
           (cd candidate && sha256sum Image reservation-markers.txt > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: u30air-6.18.60-early-dsp-kernel-candidate
+          name: u30air-6.18.67-early-dsp-kernel-candidate
           path: candidate/
           if-no-files-found: error

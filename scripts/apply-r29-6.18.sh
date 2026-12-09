@@ -15,23 +15,28 @@
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
-patch=${PATCH:-$here/audio-preflight.r29-6.18}
+patch=${PATCH:-$here/audio-preflight.6.18-series}
 trial=/mnt/mu300-disk/extra/airsim-audio-618-trial
 ext=/mnt/mu300-disk/extra/airsim-audio
 
 die() { echo "apply-r29-6.18: $*" >&2; exit 1; }
 
 [ "$(id -u)" = 0 ] || die 'root required'
-[ "$(uname -r)" = 6.18.60 ] || die 'kernel 6.18.60 required'
+case "$(uname -r)" in
+6.18.60 | 6.18.67) ;;
+*) die 'kernel 6.18.60 or 6.18.67 required' ;;
+esac
 [ -f "$patch" ] || die "missing patch file $patch"
-[ "$(cat /usr/lib/airsim/VERSION 2>/dev/null)" = 0.1.0-r29 ] || die 'AirSIM 0.1.0-r29 required'
-[ -d "$trial/modules/6.18.60" ] || die '6.18 audio trial modules are not staged; run the R28 deployment first'
+[ "$(cat /usr/lib/airsim/VERSION 2>/dev/null)" = 0.1.0-r29 ] \
+	|| [ "$(cat /usr/lib/airsim/VERSION 2>/dev/null)" = 0.1.0-r30 ] \
+	|| die 'AirSIM 0.1.0-r29 or 0.1.0-r30 required'
+[ -d "$trial/modules/$(uname -r)" ] || die '6.18 audio trial modules are not staged for this kernel'
 [ "$(cat /sys/module/audio_reserve/parameters/missing 2>/dev/null)" = 0 ] || die 'DSP memory reservation incomplete'
 [ "$(cat /sys/module/audio_reserve/parameters/ranges 2>/dev/null)" = '0xaf700000,0x300000;0xafa00000,0x600000' ] \
 	|| die 'DSP memory reservation ranges differ'
 
 # 1. preflight guard
-if ! grep -q '6\.18\.60' /usr/lib/airsim/audio-preflight; then
+if ! grep -q '6\.18\.' /usr/lib/airsim/audio-preflight; then
 	[ -f /usr/lib/airsim/audio-preflight.orig-r29 ] \
 		|| cp -p /usr/lib/airsim/audio-preflight /usr/lib/airsim/audio-preflight.orig-r29
 	cp -p "$patch" /usr/lib/airsim/audio-preflight

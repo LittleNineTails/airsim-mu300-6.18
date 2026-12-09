@@ -61,3 +61,5 @@ uci set airsim.main.enabled=0 && uci commit airsim
 ## 后续升级注意
 
 `apk upgrade` / 重装 AirSIM 会覆盖 `audio-preflight`，并把 `enabled` 重置。升级后重新执行本脚本即可；脚本幂等，备份只保留第一份。
+
+实测：升级到 `0.1.0-r30` 后 `audio-preflight` 被覆盖回原版（硬编码 5.4.254）。r30 的 preflight 与 r29 结构一致，同一补丁直接适用；脚本已同时接受 r29 与 r30。
