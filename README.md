@@ -42,4 +42,6 @@ sh scripts/apply-r29-6.18.sh
 sh scripts/apply-r29-6.18.sh
 ```
 
-构建产物为 `u30air-6.18.67-audio-candidate` 与 `u30air-6.18.67-early-dsp-kernel-candidate`。详见 [docs/release-v0.1.3-6.18.67.md](docs/release-v0.1.3-6.18.67.md)。
+构建产物为 `u30air-6.18.67-audio-candidate` 与 `u30air-6.18.67-early-dsp-kernel-candidate`。内核需要带 DSP 预留的 Image，安装步骤见 [docs/dsp-kernel-6.18.67.md](docs/dsp-kernel-6.18.67.md)；版本说明见 [docs/release-v0.1.3-6.18.67.md](docs/release-v0.1.3-6.18.67.md)。
+
+已在实机验证：内核 6.18.67 预留生效（`missing=0`）、`audio_available: true`、声卡与语音 PCM 端点就绪、蜂窝已注册。
