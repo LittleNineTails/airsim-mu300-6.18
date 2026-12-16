@@ -13,6 +13,19 @@ These patches do not change kernel configuration, DTS, the audio codec/DSP modul
 (`boot/dsp-reserve.dts` / the early-reserve patch in `arch/arm64/mm/init.c`) or SIPC. The audio modules and the
 DSP kernel Image are built from the same source as before, only with these two files changed.
 
+## 内核适配同步清单（中文）
+
+后续升级内核 / 发行版时，这个仓库的内核构建必须同时保留以下改动（不能只换官方内核或只更新语音模块）：
+
+1. **DSP 预留**：`arch/arm64/mm/init.c`（`AirSIM DSP: reserved 9 MiB at 0xaf700000`）；由 `dsp-kernel.yml` 注入，不要漏掉。
+2. **bq 3 A**：`drivers/power/supply/bq256xx_charger.c` 中 `static bool u30air_3a;` → `= true;`（需要上游 0025 补丁的上下文）。
+3. **PD 3 A**：`drivers/usb/typec/tcpm/ump9620-tcpc.c` 中 `#define UMP9620_SINK_MAX_MA` 从 `2000` 改为 `3000`。
+4. **构建接入**：继续使用 `scripts/charging-3a.py` 与 `scripts/prepare-kernel-build.py`；升级内核后确认 `0025` 补丁仍存在、两个文件的位置和符号仍能匹配。
+5. **产物**：重新编译 Image 和 `ump9620-tcpc.ko`；Image 通过 `dsp-kernel.yml` 产物安装，PD 模块通过 `audio-candidate` 产物安装到 `/lib/modules/<内核版本>/`，然后重启。
+6. **验证**：`cat /sys/module/bq256xx_charger/parameters/u30air_3a` 为 `Y`；`dmesg | grep "AirSIM DSP"` 有预留；PD 充电器接入时 `dmesg | grep "USB PD: input current"` 为 3000 mA；AirSIM 的 `audio_available` 为 true。
+
+只替换官方 Image 会同时丢掉 DSP 预留和 bq 3 A；只替换 Image 不装 PD 模块则 PD 仍只有 2 A 请求。Battery 插件仓库的运行时开关（`mu300-battery` 的 PD/3A 输入）只是备份，不能替代这些内核改动。
+
 ## Artifacts
 
 - `u30air-6.18.67-early-dsp-kernel-candidate` (`dsp-kernel.yml`): the Image now contains the bq256xx 3 A default
@@ -44,6 +57,10 @@ DSP kernel Image are built from the same source as before, only with these two f
 
    Without the patched PD module the PD contract still requests 2 A; the battery plugin's **3A 输入** switch sets
    `input_current_limit` to 3 A manually as a fallback.
+
+   Verified on 2026-12-16: new Image + patched PD module booted with `u30air_3a=Y`, DSP reservation present,
+   `audio_available: true` and `USB PD: input current 3000 mA`. The battery was at 97 %, so the measured battery
+   current was still in CV taper; a full 3 A charge into the battery was not measured.
 
 ## Limits and risk
 

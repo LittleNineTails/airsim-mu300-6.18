@@ -12,6 +12,20 @@
 
 完整部署流程、检查和回退见 [部署手册](docs/deployment.md)。[已验证的构建产物](https://github.com/LittleNineTails/airsim-mu300-6.18/actions/runs/46905692638) 名为 `u30air-6.18.60-audio-candidate`，包含 25 个候选模块。其他硬件、内核构建、断电冷启动及长通话未验收。
 
+## 电源管理改动（内核适配必须同步）
+
+本仓库的内核构建不只有 AirSIM 语音，还包含 U30 Air 电源管理改动。升级内核或更换 MU-300 发行版时，必须把这些改动与 DSP 预留一起迁移，不能只替换官方内核：
+
+- **bq256xx 充电电流**：`drivers/power/supply/bq256xx_charger.c` 中 `u30air_3a` 默认从 off 改为 on，充电上限从 1.98 A 放开到 3 A；依赖上游 `0025-power-bq256xx-U30-Air-3A-off-unless-asked-for.patch`。
+- **PD 3 A**：`drivers/usb/typec/tcpm/ump9620-tcpc.c` 的 `UMP9620_SINK_MAX_MA` 从 2000 改为 3000，使支持 5 V/3 A 的 PD 充电器被请求 3 A。
+- **构建接入**：`scripts/charging-3a.py` 在内核打完 MU-300 补丁后应用上面两处源码改动；`scripts/prepare-kernel-build.py` 把调用注入 `upstream/build.sh`。`build.sh` 与 `.github/workflows/dsp-kernel.yml` 已接入。
+- **产物**：早期 DSP Image（`u30air-6.18.67-early-dsp-kernel-candidate`）包含 bq 3 A 与 DSP 预留；打补丁的 `ump9620-tcpc.ko` 在音频产物（`u30air-6.18.67-audio-candidate`）中，必须单独装到 `/lib/modules/<内核版本>/`。只替换 Image 不会升级 PD 模块。
+- **同步清单**：保留 `arch/arm64/mm/init.c` 的 DSP 预留；重新应用 bq / PD 两个源改动；重新编译 Image 和 `ump9620-tcpc.ko`；安装模块并重启；验证 `u30air_3a=Y`、PD 日志、DSP 预留和 AirSIM 音频。
+- 仍只协商 5 V（设备 `cm-charge-voltage-max` 为 6.5 V），9 V/20 V PDO 不会使用；3 A 充电属于实验特性。安装、验证、回退见 [docs/charging-3a.md](docs/charging-3a.md)。
+- 运行时控制（PD 开关、3A 输入备份、温度阈值/解除限制）在电池插件仓库 [mu300-battery-luci](https://github.com/LittleNineTails/mu300-battery-luci)；其 README 也标注了同样的内核依赖。
+
+2026-12-16 实机验证：安装新 Image 和打补丁的 PD 模块后，`u30air_3a=Y`、`AirSIM DSP: reserved 9 MiB`、`audio_available: true`、`USB PD: input current 3000 mA`；当时电量 97%，电池电流受 CV 阶段限制，尚未测量到满 3 A 入电池。
+
 ## 构建
 
 在 GitHub Actions 手动运行 **Build MU-300 6.18 audio modules**，或将改动推送到仓库触发。工作流使用原生 ARM64 Ubuntu 运行器和 Docker。它固定源码提交，校验官方发行包及 SIPC 模块的 SHA-256，将重建的 SIPC 模块与官方文件逐字节比对，并检查内核配置哈希。成功后上传模块包、`KIT` 和 `SHA256SUMS`。
