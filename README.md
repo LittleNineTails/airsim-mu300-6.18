@@ -29,6 +29,9 @@
 同一组 bq 3 A / PD 3 A 内核改动连同电池插件已作为上游提案提交：
 [dikeckaan/mu300-linux#584](https://github.com/dikeckaan/mu300-linux/pull/584)（尚未合并）。如果上游合并，未来适配 AirSIM 内核时应先检查上游是否已包含这两处改动，避免重复打补丁；DSP 预留仍只在本仓库的 AirSIM Image 构建中。
 
+AirSIM 官方目前仍只验证 U30 Air 的 `5.4.254-gb50db5b6224c`，并把 6.18/7.3 标为未验证。本仓库的 6.18.67 音频/DSP 适配（含构建配方、早期预留 Image 和 R29/R30 preflight 补丁）已作为实验性配方提交：
+[kai-wu-cortex/airsim-mu300#8](https://github.com/kai-wu-cortex/airsim-mu300/pull/8)（尚未合并）。若上游合并，后续部署应优先按上游的音频包/内核安装入口执行。
+
 ## 构建
 
 在 GitHub Actions 手动运行 **Build MU-300 6.18 audio modules**，或将改动推送到仓库触发。工作流使用原生 ARM64 Ubuntu 运行器和 Docker。它固定源码提交，校验官方发行包及 SIPC 模块的 SHA-256，将重建的 SIPC 模块与官方文件逐字节比对，并检查内核配置哈希。成功后上传模块包、`KIT` 和 `SHA256SUMS`。
