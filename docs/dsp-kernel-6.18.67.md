@@ -86,6 +86,8 @@ sh scripts/apply-r29-6.18.sh
 
 ## 7. 验证与回退
 
+2026-12-16：在 AirSIM R30、内核 6.18.67 上由用户实拨测试确认双向通话正常；`audio_available` 为 `true`。
+
 ```sh
 /usr/lib/airsim/audio-setup --verify-service
 wget -qO- http://127.0.0.1:7581/status | jsonfilter -e @.audio_available

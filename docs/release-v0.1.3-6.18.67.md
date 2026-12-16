@@ -31,7 +31,7 @@
 - `audio-setup --verify-service` 通过，`audio_available: true`
 - `/proc/asound/cards` 含 `sprdphone-sc2730`，PCM 含 `FE_ST_VOICE_PCM_P` 与 `FE_ST_DUMP`
 - 健康接口 `sim_slots` 返回中国联通，蜂窝已注册
-- 双向通话仍需用户实拨确认
+- 双向通话已于 2026-12-16 由用户实拨确认通过（6.18.67 + AirSIM R30）；短信、长时通话等未复测
 
 ## 回退
 

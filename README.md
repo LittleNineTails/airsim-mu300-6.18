@@ -1,16 +1,16 @@
-# AirSIM R28/R29 · U30 Air · Linux 6.18 LTS
+# AirSIM R29/R30 · U30 Air · Linux 6.18 LTS
 
-这份适配把 Unisoc 基带通话音频接入 MU-300 的 OpenWrt LuCI。已在一台中兴 U30 Air 上完成用户实测，双向通话正常。
+这份适配把 Unisoc 基带通话音频接入 MU-300 的 OpenWrt LuCI。已在 U30 Air 上完成用户实测：6.18.67 + AirSIM R30 双向通话正常（2026-12-16）。
 
 | 项目 | 已验证组合 |
 | --- | --- |
 | 设备 | 中兴 U30 Air，aarch64 |
-| 系统 | MU-300 v2026.11.02.1，OpenWrt LuCI 25.12.6 |
-| 内核 | 6.18.60 |
-| AirSIM | luci-app-airsim 0.1.0-r28，已有 5.4 音频扩展及固件 |
-| 实机结果 | DSP 响应、基带声卡注册、AirSIM 服务启动、用户确认双向通话 |
+| 系统 | MU-300 v2026.12.08.1，OpenWrt LuCI 25.12.6 |
+| 内核 | 6.18.67（早期 6.18.60 方案保留） |
+| AirSIM | luci-app-airsim 0.1.0-r30（R29 也有适配脚本） |
+| 实机结果 | DSP 早期预留、声卡/PCM、AirSIM 服务、用户确认双向通话（2026-12-16） |
 
-完整部署流程、检查和回退见 [部署手册](docs/deployment.md)。[已验证的构建产物](https://github.com/LittleNineTails/airsim-mu300-6.18/actions/runs/46905692638) 名为 `u30air-6.18.60-audio-candidate`，包含 25 个候选模块。其他硬件、内核构建、断电冷启动及长通话未验收。
+完整部署流程、检查和回退见 [部署手册](docs/deployment.md)。[6.18.67 音频产物](https://github.com/LittleNineTails/airsim-mu300-6.18/actions/runs/49744091623) 包含 25 个音频模块；[早期预留内核产物](https://github.com/LittleNineTails/airsim-mu300-6.18/actions/runs/49738118487) 含带 DSP 预留的 Image。其他硬件、断电冷启动、长通话及短信未验收。
 
 ## 电源管理改动（内核适配必须同步）
 
@@ -64,7 +64,7 @@ sh scripts/apply-r29-6.18.sh
 
 构建产物为 `u30air-6.18.67-audio-candidate` 与 `u30air-6.18.67-early-dsp-kernel-candidate`。内核需要带 DSP 预留的 Image，安装步骤见 [docs/dsp-kernel-6.18.67.md](docs/dsp-kernel-6.18.67.md)；版本说明见 [docs/release-v0.1.3-6.18.67.md](docs/release-v0.1.3-6.18.67.md)。
 
-已在实机验证：内核 6.18.67 预留生效（`missing=0`）、`audio_available: true`、声卡与语音 PCM 端点就绪、蜂窝已注册。
+已在实机验证：内核 6.18.67 预留生效（`missing=0`）、`audio_available: true`、声卡与语音 PCM 端点就绪、蜂窝已注册；2026-12-16 在 AirSIM R30 下由用户实拨确认双向通话正常。
 
 ## 充电 3A / PD 3A（与 AirSIM 共用内核）
 
