@@ -42,8 +42,12 @@ dmesg | grep "AirSIM DSP"                  # AirSIM DSP: reserved 9 MiB at 0xaf7
 
 ## 5. 部署音频模块与预留服务
 
+打补丁的 PD 模块（`ump9620-tcpc.ko`，PD 3 A 请求）来自 `u30air-6.18.67-audio-candidate`，不是 Image；按
+[charging-3a.md](charging-3a.md) 装到 `/lib/modules/6.18.67/` 并重启。未装它时 PD 仍只请求 5 V/2 A。
+
 ```sh
 # 模块产物：6.18.67-audio-modules.tar.gz -> trial/modules/6.18.67
+# 同一产物里还有 ump9620-tcpc.ko（PD 3 A），按 docs/charging-3a.md 安装
 tar -xzf 6.18.67-audio-modules.tar.gz -C /tmp/m
 mkdir -p /mnt/mu300-disk/extra/airsim-audio-618-trial/modules/6.18.67
 cp -a /tmp/m/modules/. /mnt/mu300-disk/extra/airsim-audio-618-trial/modules/6.18.67/

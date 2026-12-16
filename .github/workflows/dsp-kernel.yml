@@ -10,6 +10,9 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 120
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Build pinned MU-300 kernel
         shell: bash
         run: |
@@ -47,6 +50,7 @@ jobs:
           '''
           p.write_text(s.replace(anchor, anchor + '\n' + block))
           PY
+          python3 scripts/prepare-kernel-build.py upstream-src
           docker run --rm -e KV=6.18.67 -v "$PWD/upstream-src/upstream:/work" mu300-dsp-build bash /work/build.sh
           mkdir -p candidate
           cp upstream-src/upstream/out/Image candidate/

@@ -45,3 +45,16 @@ sh scripts/apply-r29-6.18.sh
 构建产物为 `u30air-6.18.67-audio-candidate` 与 `u30air-6.18.67-early-dsp-kernel-candidate`。内核需要带 DSP 预留的 Image，安装步骤见 [docs/dsp-kernel-6.18.67.md](docs/dsp-kernel-6.18.67.md)；版本说明见 [docs/release-v0.1.3-6.18.67.md](docs/release-v0.1.3-6.18.67.md)。
 
 已在实机验证：内核 6.18.67 预留生效（`missing=0`）、`audio_available: true`、声卡与语音 PCM 端点就绪、蜂窝已注册。
+
+## 充电 3A / PD 3A（与 AirSIM 共用内核）
+
+AirSIM 的 6.18.67 内核构建现在同时带上两组充电补丁（不改内核配置、DTS、音频模块或 DSP 预留）：
+
+- `bq256xx_charger.u30air_3a` 默认开启 → 驱动充电电流上限从 1.98 A 放开到 3 A；
+- `ump9620-tcpc` 的 PD sink PDO 从 5 V/2 A 改为 5 V/3 A → 支持 5 V/3 A 的 PD 充电器会被请求 3 A。
+
+早期 DSP 预留 Image 包含前者；`u30air-6.18.67-audio-candidate` 额外带打补丁的 `ump9620-tcpc.ko`，需要单独装到
+`/lib/modules/6.18.67/`。细节、安装、验证与回退见 [docs/charging-3a.md](docs/charging-3a.md)。
+
+仍只协商 5 V（`cm-charge-voltage-max` 6.5 V），9 V/20 V 或 20 V/7 A 都不会被使用；3 A 充电属于实验特性，需注意温度，
+并验证充电时的通话。

@@ -28,6 +28,7 @@ checkout() {
 
 checkout dikeckaan/mu300-linux "$kernel_commit" "$work/linux"
 checkout heyzg/mu300-audio "$audio_commit" "$work/audio"
+python3 "$root/scripts/prepare-kernel-build.py" "$work/linux"
 bundle="$work/kernel.tar.gz"
 curl --fail --location --retry 3 \
     "https://github.com/dikeckaan/mu300-linux/releases/download/$release/mu300-kernel-$series.tar.gz" \
@@ -64,7 +65,10 @@ KIT_DIR="$work/kit" bash "$work/audio/kernel/build.sh" "$series" "$work/modules"
 grep -Fx "CONFIG=$config_hash" "$work/modules/KERNEL"
 tar -czf "$root/dist/${kernel}-audio-modules.tar.gz" -C "$work" modules
 cp "$work/KIT" "$root/dist/KIT"
+pd_module="$work/linux/upstream/out/modules/ump9620-tcpc.ko"
+test -f "$pd_module"
+cp "$pd_module" "$root/dist/ump9620-tcpc.ko"
 (
     cd "$root/dist"
-    sha256sum "${kernel}-audio-modules.tar.gz" KIT > SHA256SUMS
+    sha256sum "${kernel}-audio-modules.tar.gz" KIT ump9620-tcpc.ko > SHA256SUMS
 )
