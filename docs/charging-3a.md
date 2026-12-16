@@ -26,6 +26,9 @@ DSP kernel Image are built from the same source as before, only with these two f
 
 只替换官方 Image 会同时丢掉 DSP 预留和 bq 3 A；只替换 Image 不装 PD 模块则 PD 仍只有 2 A 请求。Battery 插件仓库的运行时开关（`mu300-battery` 的 PD/3A 输入）只是备份，不能替代这些内核改动。
 
+同样的 bq 3 A / PD 3 A 内核改动（加上独立的电池管理应用）已提交给上游：
+[dikeckaan/mu300-linux#584](https://github.com/dikeckaan/mu300-linux/pull/584)（尚未合并）。将来升级内核时，如果上游已包含这两处改动，就不要再用 `scripts/charging-3a.py` 重复打补丁；DSP 预留与 AirSIM 音频模块仍由本仓库构建。
+
 ## Artifacts
 
 - `u30air-6.18.67-early-dsp-kernel-candidate` (`dsp-kernel.yml`): the Image now contains the bq256xx 3 A default

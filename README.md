@@ -26,6 +26,9 @@
 
 2026-12-16 实机验证：安装新 Image 和打补丁的 PD 模块后，`u30air_3a=Y`、`AirSIM DSP: reserved 9 MiB`、`audio_available: true`、`USB PD: input current 3000 mA`；当时电量 97%，电池电流受 CV 阶段限制，尚未测量到满 3 A 入电池。
 
+同一组 bq 3 A / PD 3 A 内核改动连同电池插件已作为上游提案提交：
+[dikeckaan/mu300-linux#584](https://github.com/dikeckaan/mu300-linux/pull/584)（尚未合并）。如果上游合并，未来适配 AirSIM 内核时应先检查上游是否已包含这两处改动，避免重复打补丁；DSP 预留仍只在本仓库的 AirSIM Image 构建中。
+
 ## 构建
 
 在 GitHub Actions 手动运行 **Build MU-300 6.18 audio modules**，或将改动推送到仓库触发。工作流使用原生 ARM64 Ubuntu 运行器和 Docker。它固定源码提交，校验官方发行包及 SIPC 模块的 SHA-256，将重建的 SIPC 模块与官方文件逐字节比对，并检查内核配置哈希。成功后上传模块包、`KIT` 和 `SHA256SUMS`。
