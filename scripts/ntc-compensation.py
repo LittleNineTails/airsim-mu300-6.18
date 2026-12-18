@@ -52,9 +52,9 @@ def patch_temp(s):
     new = '''\t/* the voltage falls as the temperature rises; interpolate between the two pairs around it */
 \tuv = mv * 1000;
 \tif (data->comp_resistance) {
-\t\tint current, resistance_vol, calib_resistance_vol, temp_vol;
+\t\tint bat_current_ma, resistance_vol, calib_resistance_vol, temp_vol;
 
-\t\tret = sc27xx_fgu_get_current(data, &current);
+\t\tret = sc27xx_fgu_get_current(data, &bat_current_ma);
 \t\tif (ret)
 \t\t\treturn ret;
 
@@ -63,8 +63,8 @@ def patch_temp(s):
 \t\t * vendor driver removes the current-dependent ground drop before
 \t\t * the voltage-temperature table; mainline originally omitted it.
 \t\t */
-\t\tresistance_vol = current * data->comp_resistance / 10;
-\t\tcalib_resistance_vol = current * (data->calib_resist / 10) / 1000
+\t\tresistance_vol = bat_current_ma * data->comp_resistance / 10;
+\t\tcalib_resistance_vol = bat_current_ma * (data->calib_resist / 10) / 1000
 \t\t\t\t       + resistance_vol;
 \t\ttemp_vol = DIV_ROUND_CLOSEST(
 \t\t\t(uv / 10 - resistance_vol) * calib_resistance_vol,
