@@ -1,4 +1,4 @@
-name: Build early DSP reservation kernel candidate
+name: Build U30 NTC transition diagnostic kernel
 on:
   push:
     paths: ['.github/workflows/dsp-kernel.yml']
@@ -55,10 +55,11 @@ jobs:
           mkdir -p candidate
           cp upstream-src/upstream/out/Image candidate/
           strings candidate/Image | grep 'AirSIM DSP:' > candidate/reservation-markers.txt
+          strings candidate/Image | grep -q 'ntc_transition raw_mv='
           test "$(wc -l < candidate/reservation-markers.txt)" -eq 2
           (cd candidate && sha256sum Image reservation-markers.txt > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: u30air-6.18.67-early-dsp-kernel-candidate
+          name: u30air-6.18.67-ntc-transition-trace-candidate
           path: candidate/
           if-no-files-found: error
