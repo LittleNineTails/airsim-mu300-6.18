@@ -53,7 +53,7 @@
     - 读取电池节点 `ir-rc-micro-ohms`，将其 /1000 加到 `comp_resistance`（仅当 `data->var == &ump9620_info && bat`）；
     - 执行厂商的整数公式后再做 `voltage-temp-table` 查表。
   - `scripts/prepare-kernel-build.py` 已经把 `charging-3a.py` 和 `ntc-compensation.py` 一起注入 `upstream/build.sh`。
-  - 当前分支：`u30air-ntc-return`（含 0040 和本交接材料）；`main` 在合并后应包含 0039+0040。合并前的旧 `main` 是 `b03bc92`，0040 分支起点是 `692d3aa`。
+  - 当前 `main` 已包含 0039、0040 和本交接材料；`u30air-ntc-return` 也已推送。0040 的代码提交是 `692d3aa`。
   - 构建：`.github/workflows/dsp-kernel.yml` 的 `workflow_dispatch` 或推 `.github/workflows/dsp-kernel.yml` 都能触发。
 - mu300-linux：
   - 分支 `battery-app`，PR **<https://github.com/dikeckaan/mu300-linux/pull/584>**（open）。
