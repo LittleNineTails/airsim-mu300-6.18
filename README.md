@@ -21,6 +21,7 @@
 - **构建接入**：`scripts/charging-3a.py` 在内核打完 MU-300 补丁后应用上面两处源码改动；`scripts/prepare-kernel-build.py` 把调用注入 `upstream/build.sh`。`build.sh` 与 `.github/workflows/dsp-kernel.yml` 已接入。
 - **产物**：早期 DSP Image（`u30air-6.18.67-early-dsp-kernel-candidate`）包含 bq 3 A 与 DSP 预留；打补丁的 `ump9620-tcpc.ko` 在音频产物（`u30air-6.18.67-audio-candidate`）中，必须单独装到 `/lib/modules/<内核版本>/`。只替换 Image 不会升级 PD 模块。
 - **同步清单**：保留 `arch/arm64/mm/init.c` 的 DSP 预留；重新应用 bq / PD 两个源改动；重新编译 Image 和 `ump9620-tcpc.ko`；安装模块并重启；验证 `u30air_3a=Y`、PD 日志、DSP 预留和 AirSIM 音频。
+- **FGU NTC 温度补偿**：6.18 主线 `sc27xx-fgu` 移植漏掉了 5.4 厂商驱动的电池电流/地线补偿，导致充电时温度读数低约 2–3 °C、停充后阶跃。AirSIM Image 已包含 `scripts/ntc-compensation.py` 接入；U30 Air 的设备树参数为 `sprd,comp-resistance-mohm=11`、`sprd,calib-resistance-micro-ohms=4850`。原理、公式和验证见 [docs/ntc-compensation.md](docs/ntc-compensation.md)。
 - 仍只协商 5 V（设备 `cm-charge-voltage-max` 为 6.5 V），9 V/20 V PDO 不会使用；3 A 充电属于实验特性。安装、验证、回退见 [docs/charging-3a.md](docs/charging-3a.md)。
 - 运行时控制（PD 开关、3A 输入备份、温度阈值/解除限制）在电池插件仓库 [mu300-battery-luci](https://github.com/LittleNineTails/mu300-battery-luci)；其 README 也标注了同样的内核依赖。
 
