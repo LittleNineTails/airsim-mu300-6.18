@@ -54,6 +54,7 @@
     - 执行厂商的整数公式后再做 `voltage-temp-table` 查表。
   - `scripts/prepare-kernel-build.py` 已经把 `charging-3a.py` 和 `ntc-compensation.py` 一起注入 `upstream/build.sh`。
   - 当前 `main` 已包含 0039、0040 和本交接材料；`u30air-ntc-return` 也已推送。0040 的代码提交是 `692d3aa`。
+  - **注意**：AirSIM 主仓库 `kai-wu-cortex/airsim-mu300` 的 `contrib/airsim-mu300-6.18` 尚未同步 0039/0040；本仓库是当前内核适配的 source of truth。若上游需要，另开 AirSIM PR。
   - 构建：`.github/workflows/dsp-kernel.yml` 的 `workflow_dispatch` 或推 `.github/workflows/dsp-kernel.yml` 都能触发。
 - mu300-linux：
   - 分支 `battery-app`，PR **<https://github.com/dikeckaan/mu300-linux/pull/584>**（open）。
