@@ -32,7 +32,7 @@ AirSIM 的 6.18 内核构建使用 `scripts/ntc-compensation.py`：它在 mu300-
 
 `scripts/prepare-kernel-build.py` 会把 `charging-3a.py` 和 `ntc-compensation.py` 一起注入 `upstream/build.sh`。因为 `CONFIG_FUEL_GAUGE_SC27XX=y`，该改动是 built-in，必须重建 Image；只替换 `.ko` 无效。
 
-同样的修复作为 mu300-linux 上游补丁提交，补丁文件是 `upstream/patches/0039-power-sc27xx-fuel-gauge-U30-Air-NTC-current-compensation.patch`。
+同样的修复作为 mu300-linux 上游补丁提交，补丁文件是 `upstream/patches/0039-power-sc27xx-fuel-gauge-U30-Air-NTC-current-compensation.patch`，PR 为 [dikeckaan/mu300-linux#584](https://github.com/dikeckaan/mu300-linux/pull/584)。
 
 ## 验证
 
@@ -44,3 +44,10 @@ AirSIM 的 6.18 内核构建使用 `scripts/ntc-compensation.py`：它在 mu300-
 4. 同时核对 `/sys/firmware/devicetree/base/soc/aon/spi@400000/pmic@0/fgu@800/sprd,comp-resistance-mohm` 为 `0x0b`、`sprd,calib-resistance-micro-ohms` 为 `0x12f2`。
 
 如果补偿后仍有小残差，再用外部温度计或充电器 TS 读数校准，不能把残余阶跃直接当作真实电池温度变化。
+
+## 2026-12-18 构建与实机状态
+
+- Actions 运行 [50231904922](https://github.com/LittleNineTails/airsim-mu300-6.18/actions/runs/50231904922) 构建成功；裸 `Image` 的 SHA-256 为 `726905e3c1f3f1a2e32e0fb2acbd7606f706d1927f37934d6f320443071c4222`。
+- 已按 `docs/dsp-kernel-6.18.67.md` 合成 bundle 并经 `mu300-update boot` 安装，设备成功启动到 `6.18.67`。
+- 启动后 `audio_reserve` 为 `missing=0`，`ranges=0xaf700000,0x300000;0xafa00000,0x600000`，AirSIM `audio_available: true`，AirSIM 服务运行。
+- 安装后设备当时在放电（charger offline），充放电切换的 NTC 阶跃还需要插上充电器做最终对比；在接充电器前不把“阶跃已消失”当作已验证结论。
