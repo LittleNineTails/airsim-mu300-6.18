@@ -48,6 +48,6 @@ AirSIM 的 6.18 内核构建使用 `scripts/ntc-compensation.py`：它在 mu300-
 ## 2026-12-18 构建与实机状态
 
 - Actions 运行 [50231904922](https://github.com/LittleNineTails/airsim-mu300-6.18/actions/runs/50231904922) 构建成功；裸 `Image` 的 SHA-256 为 `726905e3c1f3f1a2e32e0fb2acbd7606f706d1927f37934d6f320443071c4222`。
-- 已按 `docs/dsp-kernel-6.18.67.md` 合成 bundle 并经 `mu300-update boot` 安装，设备成功启动到 `6.18.67`。
+- 已按 `docs/dsp-kernel-6.18.67.md` 合成 bundle 并经 `mu300-update boot` 安装，设备成功启动到 `6.18.67`。安装后 `mu300-update boot` 会重装 bundle 里的模块；官方 bundle 的 `ump9620-tcpc.ko` 没有 PD 3A 补丁，所以本地 bundle 同时用音频候选里的 patched module 替换了它，避免 PD 3A 回退。
 - 启动后 `audio_reserve` 为 `missing=0`，`ranges=0xaf700000,0x300000;0xafa00000,0x600000`，AirSIM `audio_available: true`，AirSIM 服务运行。
 - 安装后设备当时在放电（charger offline），充放电切换的 NTC 阶跃还需要插上充电器做最终对比；在接充电器前不把“阶跃已消失”当作已验证结论。
