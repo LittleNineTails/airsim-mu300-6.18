@@ -51,3 +51,4 @@ AirSIM 的 6.18 内核构建使用 `scripts/ntc-compensation.py`：它在 mu300-
 - 已按 `docs/dsp-kernel-6.18.67.md` 合成 bundle 并经 `mu300-update boot` 安装，设备成功启动到 `6.18.67`。安装后 `mu300-update boot` 会重装 bundle 里的模块；官方 bundle 的 `ump9620-tcpc.ko` 没有 PD 3A 补丁，所以本地 bundle 同时用音频候选里的 patched module 替换了它，避免 PD 3A 回退。
 - 启动后 `audio_reserve` 为 `missing=0`，`ranges=0xaf700000,0x300000;0xafa00000,0x600000`，AirSIM `audio_available: true`，AirSIM 服务运行。
 - 安装后设备当时在放电（charger offline），充放电切换的 NTC 阶跃还需要插上充电器做最终对比；在接充电器前不把“阶跃已消失”当作已验证结论。
+- 放电负载对照（不替代充/停充验证）：空载约 -0.4 A 时 bat-temp 原始电压约 505 mV、报告 44.0 °C；四核忙循环约 -1.2 A 时原始电压约 490 mV、报告 44.5 °C。原始 NTC 电压下降按表约对应 +1 °C，报告只升约 0.5 °C，电流变化带来的约 -0.4 °C 修正方向相符，说明补偿路径确实在运行。
