@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Compensate the U30 Air battery NTC ground-drop from the 5.4 vendor driver.
+"""Compensate the U30 Air battery NTC ground/return drop from the 5.4 vendor driver.
 
 The mainline UMP9620 port reads bat-temp as NTC voltage, but omitted the
-vendor current/ground-resistance correction.  With charging current flowing,
-the FGU temperature reads 2-3 C low and jumps upward when charging stops.
-Apply the vendor formula using the board's sprd,comp-resistance-mohm and
-sprd,calib-resistance-micro-ohms properties.
+vendor current/ground-resistance correction.  The vendor formula alone still
+leaves the current-dependent step seen on the U30 Air: the battery node's
+ir-rc-micro-ohms (20 mOhm) is an additional return resistance not in the
+FGU's sprd,comp-resistance-mohm (11 mOhm).  Apply both the vendor formula and
+that extra return resistance before the voltage-temperature table.
 """
 from pathlib import Path
 import sys
@@ -24,7 +25,8 @@ def patch_struct(s):
 
 
 def patch_probe(s):
-    anchor = '''\tret = device_property_read_u32(&pdev->dev,
+    changed = False
+    fgu_anchor = '''\tret = device_property_read_u32(&pdev->dev,
 \t\t\t\t       "sprd,calib-resistance-micro-ohms",
 \t\t\t\t       &data->calib_resist);
 \tif (ret) {
@@ -33,16 +35,39 @@ def patch_probe(s):
 \t\treturn ret;
 \t}
 '''
-    add = '''\tret = device_property_read_u32(dev, "sprd,comp-resistance-mohm",
+    fgu_add = '''\tret = device_property_read_u32(dev, "sprd,comp-resistance-mohm",
 \t\t\t\t       &data->comp_resistance);
 \tif (ret)
 \t\tdev_warn(dev, "no fgu compensated resistance support\\n");
 '''
-    if "sprd,comp-resistance-mohm" in s:
-        return s, False
-    if s.count(anchor) != 1:
-        sys.exit("sc27xx-fgu: calibration resistance block not found exactly once")
-    return s.replace(anchor, anchor + add), True
+    if "sprd,comp-resistance-mohm" not in s:
+        if s.count(fgu_anchor) != 1:
+            sys.exit("sc27xx-fgu: calibration resistance block not found exactly once")
+        s = s.replace(fgu_anchor, fgu_anchor + fgu_add)
+        changed = True
+
+    battery_anchor = '''\t\t/* UMP9620: the full current for the charger's Full (above) */
+\t\tif (data->var == &ump9620_info && bat)
+\t\t\tof_property_read_u32(bat, "fullbatt-current", &data->full_current_ua);
+'''
+    battery_add = '''\t\t/*
+\t\t * U30 Air: the NTC return also carries the pack IR; the FGU's
+\t\t * sprd,comp-resistance-mohm only names the board/coulomb part.  Add
+\t\t * the battery node's ir-rc resistance to the same compensation.
+\t\t */
+\t\tif (data->var == &ump9620_info && bat) {
+\t\t\tu32 ir_rc;
+
+\t\t\tif (!of_property_read_u32(bat, "ir-rc-micro-ohms", &ir_rc))
+\t\t\t\tdata->comp_resistance += DIV_ROUND_CLOSEST(ir_rc, 1000);
+\t\t}
+'''
+    if "ir-rc-micro-ohms" not in s:
+        if s.count(battery_anchor) != 1:
+            sys.exit("sc27xx-fgu: battery full-current block not found exactly once")
+        s = s.replace(battery_anchor, battery_anchor + battery_add)
+        changed = True
+    return s, changed
 
 
 def patch_temp(s):
@@ -74,7 +99,7 @@ def patch_temp(s):
 \t\t\tuv = 0;
 \t}
 '''
-    if "comp_resistance" in s and "resistance_vol = current" in s:
+    if "resistance_vol = bat_current_ma" in s:
         return s, False
     if s.count(old) != 1:
         sys.exit("sc27xx-fgu: NTC start not found exactly once")
