@@ -1,0 +1,46 @@
+# U30 Air, kernel 6.18.67, 0039+0040+0041 settle-hold
+# repeated charge Fast/N/A cycles; epoch, charge_type, temp (0.1 C), current (uA), raw bat-temp (mV)
+== cycle 1 off
+1797647943 type=Fast temp=450 now=1364000 raw=519
+1797647944 type=N/A temp=450 now=0 raw=496
+1797647945 type=N/A temp=450 now=-1000 raw=495
+1797647946 type=N/A temp=450 now=0 raw=496
+== cycle 1 on
+1797647947 type=Fast temp=450 now=0 raw=516
+1797647948 type=Fast temp=450 now=1153000 raw=525
+1797647949 type=Fast temp=450 now=1353000 raw=523
+1797647950 type=Fast temp=450 now=1333000 raw=522
+1797647951 type=Fast temp=450 now=1333000 raw=523
+== cycle 2 off
+1797647952 type=Fast temp=452 now=1397000 raw=521
+1797647953 type=N/A temp=450 now=0 raw=495
+1797647954 type=N/A temp=450 now=0 raw=495
+1797647955 type=N/A temp=450 now=-3000 raw=494
+== cycle 2 on
+1797647956 type=Fast temp=450 now=0 raw=518
+1797647957 type=Fast temp=450 now=1493000 raw=524
+1797647958 type=Fast temp=450 now=1468000 raw=521
+1797647959 type=Fast temp=450 now=1247000 raw=502
+1797647960 type=Fast temp=450 now=1375000 raw=521
+== cycle 3 off
+1797647961 type=Fast temp=450 now=1413000 raw=506
+1797647962 type=N/A temp=450 now=-1000 raw=493
+1797647963 type=N/A temp=450 now=-1000 raw=492
+1797647964 type=N/A temp=450 now=0 raw=491
+== cycle 3 on
+1797647965 type=Fast temp=450 now=0 raw=516
+1797647966 type=Fast temp=450 now=1415000 raw=521
+1797647967 type=Fast temp=450 now=1464000 raw=518
+1797647968 type=Fast temp=450 now=1461000 raw=521
+1797647969 type=Fast temp=454 now=1470000 raw=526
+== cycle 4 off
+1797647970 type=Fast temp=454 now=1224000 raw=518
+1797647971 type=N/A temp=454 now=1000 raw=492
+1797647972 type=N/A temp=454 now=-1000 raw=494
+1797647973 type=N/A temp=454 now=-3000 raw=492
+== cycle 4 on
+1797647974 type=Fast temp=454 now=1000 raw=514
+1797647975 type=Fast temp=454 now=1370000 raw=516
+1797647976 type=Fast temp=454 now=1179000 raw=523
+1797647977 type=Fast temp=454 now=1290000 raw=517
+1797647978 type=Fast temp=453 now=1264000 raw=524

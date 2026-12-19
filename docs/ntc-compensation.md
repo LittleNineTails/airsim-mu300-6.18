@@ -4,9 +4,10 @@
 
 ## 当前状态
 
-- **0039** 移植了 5.4 厂商的 `sc27xx_fgu_get_temp()` 电流/地线补偿，构建、安装、启动成功；但 2026-12-18 实机对比充电器保持在线、仅切换充电时，仍有约 1.5 °C 的阶跃。厂商公式在 1.37 A 只抵消约 9 mV，实测需要约 34 mV。
-- **0040** 追加电池节点的 `ir-rc-micro-ohms = 20000`（20 mΩ）到同一个补偿里。0040 Image 已构建、安装并重启，但 **温度阶跃尚未验证**；验证结果出来前不要把当前 FGU 温度当作已校准。
-- 详细测试数据、原始日志、当前设备状态和接手步骤见 [ntc-handoff-2026-12-18.md](ntc-handoff-2026-12-18.md)。
+- **0039** 移植 5.4 厂商的电流/地线补偿；**0040** 追加电池节点 `ir-rc-micro-ohms = 20000`（20 mΩ），合计有效补偿 31 mΩ。0040 Image 的稳态温度差已基本消除。
+- 0040 在充电/停充切换瞬间仍会出现 1–2 °C 的单次/双次尖峰，因为 FGU 的 NTC 电压与电流寄存器更新不同步。
+- **0041 settle-hold** 已解决切换尖峰：当原始 NTC 或电流变化超过阈值时，FGU 返回最后有效温度并在 2.5 秒后接受新值。2026-12-19 在 1.5 A、连续四次 Fast/N/A 切换中，报告温度保持 45.0–45.4 °C，45 °C 停充仍正常。
+- 实机验证、原始日志和根因说明见 [ntc-fix-2026-12-19.md](ntc-fix-2026-12-19.md)；12 月 18 日排查历史见 [ntc-handoff-2026-12-18.md](ntc-handoff-2026-12-18.md)。
 
 ## 参数来源
 
@@ -47,12 +48,13 @@ AirSIM 的 6.18 内核构建使用 `scripts/ntc-compensation.py`：它在 mu300-
 2. 对 UMP9620 电池节点读取 `ir-rc-micro-ohms`，将其换算为 mΩ 后加到 `comp_resistance`；
 3. 在温度查表前执行厂商的电流补偿公式。
 
-`scripts/prepare-kernel-build.py` 会把 `charging-3a.py` 和 `ntc-compensation.py` 一起注入 `upstream/build.sh`。因为 `CONFIG_FUEL_GAUGE_SC27XX=y`，该改动是 built-in，必须重建 Image；只替换 `.ko` 无效。
+`scripts/prepare-kernel-build.py` 会把 `charging-3a.py`、`ntc-compensation.py` 和 `ntc-temp-hold.py` 一起注入 `upstream/build.sh`。因为 `CONFIG_FUEL_GAUGE_SC27XX=y`，这些改动都是 built-in，必须重建 Image；只替换 `.ko` 无效。
 
 同样的修复作为 mu300-linux 上游补丁提交：
 
 - `upstream/patches/0039-power-sc27xx-fuel-gauge-U30-Air-NTC-current-compensation.patch`（厂商公式）
 - `upstream/patches/0040-power-sc27xx-fuel-gauge-U30-Air-NTC-return-resistance.patch`（`ir-rc` 20 mΩ）
+- `upstream/patches/0041-power-sc27xx-fuel-gauge-U30-Air-NTC-transition-settle.patch`（切换 settle-hold）
 
 PR：<https://github.com/dikeckaan/mu300-linux/pull/584>。
 
@@ -63,7 +65,7 @@ PR：<https://github.com/dikeckaan/mu300-linux/pull/584>。
 1. 确认 `uname -r` 为 `6.18.67`，`dmesg` 中有 AirSIM DSP 预留；
 2. 保持充电器插入，读取 `sc27xx-fgu/temp`、`current_now`、`/sys/bus/iio/devices/iio:device0/in_voltage0_input`（bat-temp 原始电压）；
 3. 用 `ubus call mu300battery set '{"limit":38,"resume":35}'` 关充、再 `{"limit":45,"resume":44}` 开充，反复比较 raw 和报告温度；
-4. 0040 的目标是让 0 A 与 ~1.4 A 时查表温度在补偿后接近一致；若仍有阶跃，记录 raw/current/vbat 并按交接材料里的下一步排查。
+4. 0040 让 0 A 与约 1.4 A 的稳态查表温度接近一致；0041 的 2.5 秒 settle 窗口负责切换瞬间。2026-12-19 的 1.5 A 压力测试没有单次尖峰；建议再覆盖拔插充电器和 3 A 输入。
 
 如果补偿后仍有小残差，再用外部温度计或充电器 TS 读数校准，不能把残余阶跃直接当作真实电池温度变化。
 
@@ -71,5 +73,5 @@ PR：<https://github.com/dikeckaan/mu300-linux/pull/584>。
 
 - 0039：Actions [50231904922](https://github.com/LittleNineTails/airsim-mu300-6.18/actions/runs/50231904922) 成功；裸 Image SHA-256 `726905e3c1f3f1a2e32e0fb2acbd7606f706d1927f37934d6f320443071c4222`。
 - 0040：Actions [50238515073](https://github.com/LittleNineTails/airsim-mu300-6.18/actions/runs/50238515073) 成功；裸 Image SHA-256 `65a20ebbd0228a579b775a0adebe9555946fe388906df0d31460cde16eac2e62`。
-- 当前 boot slot b 已安装 0040；启动后 `audio_reserve missing=0`，AirSIM `audio_available: true`，PD 3A 模块保留。
-- 0040 的温度阶跃验证尚未完成；详见 [交接材料](ntc-handoff-2026-12-18.md)。
+- 0041：Actions [50431534372](https://github.com/LittleNineTails/airsim-mu300-6.18/actions/runs/50431534372) 成功；裸 Image SHA-256 `0e88b377188e2f7f056acd75e1b05d897b56e16dfda4c7a9d4f08a7d3998b470`。
+- 当前 boot slot b 已安装 0041；启动后 `audio_reserve missing=0`，AirSIM `audio_available: true`，PD 3A 模块保留。

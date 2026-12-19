@@ -8,8 +8,8 @@
 
 > 这个 Image 现在同时带 AirSIM DSP 预留、bq256xx 3 A 充电和 FGU NTC 电流补偿补丁；PD 3 A 的
 > `ump9620-tcpc.ko` 仍需从 `u30air-6.18.67-audio-candidate` 安装。后续内核适配必须同步迁移这些改动，
-> 见 [charging-3a.md](charging-3a.md) 和 [ntc-compensation.md](ntc-compensation.md)。NTC 补偿尚未验证通过：
-> 0039 仍有约 1.5 °C 阶跃，0040 尚未做充/停充对比，见 [交接材料](ntc-handoff-2026-12-18.md)。
+> 见 [charging-3a.md](charging-3a.md) 和 [ntc-compensation.md](ntc-compensation.md)。NTC 切换尖峰已由 0041
+> settle-hold 修复，见 [修复记录](ntc-fix-2026-12-19.md)。
 
 Actions 产物 `u30air-6.18.67-early-dsp-kernel-candidate` 里是裸 `Image`（未加 LK 前缀），并附 `SHA256SUMS` 与 `reservation-markers.txt`（两行标记）。
 
