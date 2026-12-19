@@ -30,15 +30,18 @@ new = '''		uv = temp_vol * 10 + uv - resistance_vol * 10;
 		if (ntc_transition_trace) {
 			static int previous_ma;
 			static unsigned long last_log;
+			int instant_ma, instant_ret;
 
 			/* One line per current transition, at most once per second.
 			 * The ADC and current are still sequential reads; this log lets
 			 * us see their exact values within this temperature calculation. */
 			if (abs(bat_current_ma - previous_ma) >= 300 &&
 			    time_after(jiffies, last_log + HZ)) {
+				instant_ret = sc27xx_fgu_get_cur_now(data, &instant_ma);
 				dev_info(data->dev,
-					 "ntc_transition raw_mv=%d current_ma=%d comp_uv=%d resistance_mohm=%u\\n",
-					 mv, bat_current_ma, uv, data->comp_resistance);
+					 "ntc_transition raw_mv=%d avg_ma=%d now_ma=%d now_err=%d comp_uv=%d resistance_mohm=%u\\n",
+					 mv, bat_current_ma, instant_ret ? 0 : instant_ma,
+					 instant_ret, uv, data->comp_resistance);
 				last_log = jiffies;
 			}
 			previous_ma = bat_current_ma;
